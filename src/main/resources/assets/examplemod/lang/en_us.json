@@ -3,6 +3,12 @@
   "block.examplemod.example_block": "Example Block",
   "item.examplemod.example_item": "Example Item",
 
+  "item.examplemod.emerald_sword": "Emerald Sword",
+  "item.examplemod.emerald_pickaxe": "Emerald Pickaxe",
+  "item.examplemod.emerald_axe": "Emerald Axe",
+  "item.examplemod.emerald_shovel": "Emerald Shovel",
+  "item.examplemod.emerald_hoe": "Emerald Hoe",
+
   "examplemod.configuration.title": "Example Mod Configs",
   "examplemod.configuration.section.examplemod.common.toml": "Example Mod Configs",
   "examplemod.configuration.section.examplemod.common.toml.title": "Example Mod Configs",
