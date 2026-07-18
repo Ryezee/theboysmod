@@ -7,8 +7,12 @@ modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
 description='''
-Night-time themed content for Minecraft. (Work in progress.)
+Darker nights — lowers ambient light at night and makes caves pitch black, so placed light sources actually matter.
 '''
+
+# Client-only mixin that darkens the world lightmap. Applied on the client dist only.
+[[mixins]]
+config="nightmod.mixins.json"
 
 [[dependencies.${mod_id}]]
     modId="neoforge"
