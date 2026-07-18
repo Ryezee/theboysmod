@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "E E",
+    "EEE",
+    "EEE"
+  ],
+  "key": {
+    "E": { "item": "minecraft:emerald" }
+  },
+  "result": {
+    "id": "emeraldmod:emerald_chestplate",
+    "count": 1
+  }
+}

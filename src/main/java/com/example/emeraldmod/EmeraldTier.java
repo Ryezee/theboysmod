@@ -1,4 +1,4 @@
-package com.example.examplemod;
+package com.example.emeraldmod;
 
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.Tier;
