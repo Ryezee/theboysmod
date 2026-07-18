@@ -34,12 +34,26 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class LightTextureMixin {
 
     /**
-     * The single tunable knob. 0.0 = vanilla lighting, 1.0 = pitch black nights
-     * and caves. Values around 0.7–0.85 give "genuinely dark but still navigable
-     * by silhouette" nights. Change this one number to adjust how dark it gets.
+     * ABOVE-GROUND knob: the sky-light multiplier at the deepest point of night.
+     * 0.0 = pitch black surface at midnight, 1.0 = vanilla night brightness.
+     * Lower = darker nights outdoors. (Daytime is always left untouched.)
      */
     @Unique
-    private static final float NIGHT_DARKNESS = 0.75F;
+    private static final float NIGHT_SKY_FLOOR = 0.0F;
+
+    /**
+     * UNDERGROUND knob: how much of vanilla's minimum ambient "floor" to keep.
+     * 0.0 = pitch black caves, 1.0 = vanilla. This is independent of the sky
+     * floor above, so caves can be tuned separately from surface nights.
+     */
+    @Unique
+    private static final float CAVE_AMBIENT = 0.0F;
+
+    // getSkyDarken() returns f * 0.8 + 0.2, i.e. 1.0 in full day down to 0.2 at
+    // deepest night. Dividing (1 - dayFactor) by this span normalizes "nightness"
+    // to a clean 0.0 (day) .. 1.0 (deep night) range.
+    @Unique
+    private static final float SKY_DARKEN_SPAN = 0.8F;
 
     // The client instance, borrowed from LightTexture so we can read the current
     // day/night state of the world the player is in.
@@ -58,7 +72,8 @@ public class LightTextureMixin {
     private void nightmod$onUpdateLightTexture(float partialTick, CallbackInfo ci) {
         if (!nightmod$loggedOnce) {
             nightmod$loggedOnce = true;
-            NightMod.LOGGER.info("[nightmod] Darker-nights lightmap hook active (NIGHT_DARKNESS={})", NIGHT_DARKNESS);
+            NightMod.LOGGER.info("[nightmod] Darker-nights lightmap hook active (nightSkyFloor={}, caveAmbient={})",
+                    NIGHT_SKY_FLOOR, CAVE_AMBIENT);
         }
     }
 
@@ -71,10 +86,10 @@ public class LightTextureMixin {
      * every torch/lantern/glowstone — keeps its exact vanilla brightness.
      *
      * getSkyDarken(1.0) is the world's current sky-brightness factor: ~1.0 in
-     * full daytime, dropping to ~0.2 at night. We scale the sky brightness
-     * toward that factor, weighted by NIGHT_DARKNESS. Because the factor is 1.0
-     * during the day, daytime is left visually unchanged; only as night falls
-     * does the multiplier shrink and the world go dark.
+     * full daytime, dropping to ~0.2 at night. We turn that into a 0..1 nightness
+     * and scale the sky brightness toward NIGHT_SKY_FLOOR at deep night. Because
+     * nightness is 0 during the day, daytime is left visually unchanged; only as
+     * night falls does the multiplier shrink and the surface go dark.
      */
     @Redirect(
         method = "updateLightTexture",
@@ -90,9 +105,12 @@ public class LightTextureMixin {
         if (level == null) {
             return base;
         }
-        float dayFactor = level.getSkyDarken(1.0F); // ~1.0 day, ~0.2 night
-        // Mth.lerp(t, a, b) = a + t*(b-a). At day (dayFactor==1) this is 1.0 → no change.
-        float scale = Mth.lerp(NIGHT_DARKNESS, 1.0F, dayFactor);
+        float dayFactor = level.getSkyDarken(1.0F); // 1.0 full day .. 0.2 deep night
+        // Normalize to 0.0 (day) .. 1.0 (deep night).
+        float nightness = Mth.clamp((1.0F - dayFactor) / SKY_DARKEN_SPAN, 0.0F, 1.0F);
+        // Mth.lerp(t, a, b) = a + t*(b-a). Day (nightness 0) => 1.0, no change;
+        // deep night (nightness 1) => NIGHT_SKY_FLOOR, our target darkness.
+        float scale = Mth.lerp(nightness, 1.0F, NIGHT_SKY_FLOOR);
         return base * scale;
     }
 
@@ -101,12 +119,12 @@ public class LightTextureMixin {
      *
      * Vanilla nudges every lightmap pixel 4% toward grey (lerp to 0.75 by 0.04F),
      * which is why unlit caves are dark-grey rather than truly black. We scale
-     * that 0.04F down by NIGHT_DARKNESS, so with the default the floor nearly
-     * vanishes and sky-light-0 areas become effectively pitch black — leaving
-     * placed block light as the only thing that lights a cave.
+     * that 0.04F down to CAVE_AMBIENT of its original strength, so with the
+     * default the floor nearly vanishes and sky-light-0 areas become effectively
+     * pitch black — leaving placed block light as the only thing that lights a cave.
      */
     @ModifyConstant(method = "updateLightTexture", constant = @Constant(floatValue = 0.04F))
     private float nightmod$reduceAmbientFloor(float original) {
-        return original * (1.0F - NIGHT_DARKNESS);
+        return original * CAVE_AMBIENT;
     }
 }
