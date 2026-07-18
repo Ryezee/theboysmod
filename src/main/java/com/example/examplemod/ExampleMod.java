@@ -17,6 +17,15 @@ import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.HoeItem;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
+import java.util.List;
+import java.util.Map;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -49,6 +58,8 @@ public class ExampleMod {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
     // Create a Deferred Register to hold CreativeModeTabs which will all be registered under the "examplemod" namespace
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
+    // Create a Deferred Register to hold ArmorMaterials which will all be registered under the "examplemod" namespace
+    public static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS = DeferredRegister.create(Registries.ARMOR_MATERIAL, MODID);
 
     // Creates a new Block with the id "examplemod:example_block", combining the namespace and path
     public static final DeferredBlock<Block> EXAMPLE_BLOCK = BLOCKS.registerSimpleBlock("example_block", BlockBehaviour.Properties.of().mapColor(MapColor.STONE));
@@ -69,6 +80,38 @@ public class ExampleMod {
             () -> new ShovelItem(EmeraldTier.EMERALD, new Item.Properties()));
     public static final DeferredItem<Item> EMERALD_HOE = ITEMS.register("emerald_hoe",
             () -> new HoeItem(EmeraldTier.EMERALD, new Item.Properties()));
+
+    // ── Emerald armor set ──
+    // Armor material defining protection, enchantability, equip sound, repair item and the worn-armor texture layers.
+    // Defense values match diamond (helmet 3, chestplate 8, leggings 6, boots 3) but toughness edges it out (diamond is 2.0).
+    public static final Holder<ArmorMaterial> EMERALD_ARMOR_MATERIAL = ARMOR_MATERIALS.register("emerald",
+            () -> new ArmorMaterial(
+                    Map.of(
+                            ArmorItem.Type.HELMET, 3,
+                            ArmorItem.Type.CHESTPLATE, 8,
+                            ArmorItem.Type.LEGGINGS, 6,
+                            ArmorItem.Type.BOOTS, 3,
+                            ArmorItem.Type.BODY, 11),
+                    22, // enchantment value — very enchantable, matching the tools
+                    SoundEvents.ARMOR_EQUIP_DIAMOND,
+                    () -> Ingredient.of(Items.EMERALD),
+                    List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(MODID, "emerald"))),
+                    3.0F, // toughness — diamond is 2.0
+                    0.0F)); // knockback resistance
+
+    // Durability factor 37 (netherite-level); each slot multiplies it by its own base value.
+    public static final DeferredItem<ArmorItem> EMERALD_HELMET = ITEMS.register("emerald_helmet",
+            () -> new ArmorItem(EMERALD_ARMOR_MATERIAL, ArmorItem.Type.HELMET,
+                    new Item.Properties().durability(ArmorItem.Type.HELMET.getDurability(37))));
+    public static final DeferredItem<ArmorItem> EMERALD_CHESTPLATE = ITEMS.register("emerald_chestplate",
+            () -> new ArmorItem(EMERALD_ARMOR_MATERIAL, ArmorItem.Type.CHESTPLATE,
+                    new Item.Properties().durability(ArmorItem.Type.CHESTPLATE.getDurability(37))));
+    public static final DeferredItem<ArmorItem> EMERALD_LEGGINGS = ITEMS.register("emerald_leggings",
+            () -> new ArmorItem(EMERALD_ARMOR_MATERIAL, ArmorItem.Type.LEGGINGS,
+                    new Item.Properties().durability(ArmorItem.Type.LEGGINGS.getDurability(37))));
+    public static final DeferredItem<ArmorItem> EMERALD_BOOTS = ITEMS.register("emerald_boots",
+            () -> new ArmorItem(EMERALD_ARMOR_MATERIAL, ArmorItem.Type.BOOTS,
+                    new Item.Properties().durability(ArmorItem.Type.BOOTS.getDurability(37))));
     // Creates a creative tab with the id "examplemod:example_tab" for the example item, that is placed after the combat tab
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXAMPLE_TAB = CREATIVE_MODE_TABS.register("example_tab", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.examplemod")) //The language key for the title of your CreativeModeTab
@@ -81,7 +124,11 @@ public class ExampleMod {
                 output.accept(EMERALD_PICKAXE.get());
                 output.accept(EMERALD_AXE.get());
                 output.accept(EMERALD_SHOVEL.get());
-                output.accept(EMERALD_HOE.get());            }).build());
+                output.accept(EMERALD_HOE.get());
+                output.accept(EMERALD_HELMET.get());
+                output.accept(EMERALD_CHESTPLATE.get());
+                output.accept(EMERALD_LEGGINGS.get());
+                output.accept(EMERALD_BOOTS.get());            }).build());
             
 
     // The constructor for the mod class is the first code that is run when your mod is loaded.
@@ -96,6 +143,8 @@ public class ExampleMod {
         ITEMS.register(modEventBus);
         // Register the Deferred Register to the mod event bus so tabs get registered
         CREATIVE_MODE_TABS.register(modEventBus);
+        // Register the Deferred Register to the mod event bus so armor materials get registered
+        ARMOR_MATERIALS.register(modEventBus);
 
         // Register ourselves for server and other game events we are interested in.
         // Note that this is necessary if and only if we want *this* class (ExampleMod) to respond directly to events.
