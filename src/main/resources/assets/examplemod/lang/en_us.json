@@ -9,6 +9,11 @@
   "item.examplemod.emerald_shovel": "Emerald Shovel",
   "item.examplemod.emerald_hoe": "Emerald Hoe",
 
+  "item.examplemod.emerald_helmet": "Emerald Helmet",
+  "item.examplemod.emerald_chestplate": "Emerald Chestplate",
+  "item.examplemod.emerald_leggings": "Emerald Leggings",
+  "item.examplemod.emerald_boots": "Emerald Boots",
+
   "examplemod.configuration.title": "Example Mod Configs",
   "examplemod.configuration.section.examplemod.common.toml": "Example Mod Configs",
   "examplemod.configuration.section.examplemod.common.toml.title": "Example Mod Configs",
