@@ -12,6 +12,11 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.PickaxeItem;
+import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.ShovelItem;
+import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -53,15 +58,31 @@ public class ExampleMod {
     // Creates a new food item with the id "examplemod:example_id", nutrition 1 and saturation 2
     public static final DeferredItem<Item> EXAMPLE_ITEM = ITEMS.registerSimpleItem("example_item", new Item.Properties().food(new FoodProperties.Builder()
             .alwaysEdible().nutrition(1).saturationModifier(2f).build()));
-
+// ── Emerald tool set — all share EmeraldTier.EMERALD ──
+    public static final DeferredItem<Item> EMERALD_SWORD = ITEMS.register("emerald_sword",
+            () -> new SwordItem(EmeraldTier.EMERALD, new Item.Properties()));
+    public static final DeferredItem<Item> EMERALD_PICKAXE = ITEMS.register("emerald_pickaxe",
+            () -> new PickaxeItem(EmeraldTier.EMERALD, new Item.Properties()));
+    public static final DeferredItem<Item> EMERALD_AXE = ITEMS.register("emerald_axe",
+            () -> new AxeItem(EmeraldTier.EMERALD, new Item.Properties()));
+    public static final DeferredItem<Item> EMERALD_SHOVEL = ITEMS.register("emerald_shovel",
+            () -> new ShovelItem(EmeraldTier.EMERALD, new Item.Properties()));
+    public static final DeferredItem<Item> EMERALD_HOE = ITEMS.register("emerald_hoe",
+            () -> new HoeItem(EmeraldTier.EMERALD, new Item.Properties()));
     // Creates a creative tab with the id "examplemod:example_tab" for the example item, that is placed after the combat tab
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXAMPLE_TAB = CREATIVE_MODE_TABS.register("example_tab", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.examplemod")) //The language key for the title of your CreativeModeTab
             .withTabsBefore(CreativeModeTabs.COMBAT)
             .icon(() -> EXAMPLE_ITEM.get().getDefaultInstance())
             .displayItems((parameters, output) -> {
-                output.accept(EXAMPLE_ITEM.get()); // Add the example item to the tab. For your own tabs, this method is preferred over the event
-            }).build());
+                
+                output.accept(EXAMPLE_ITEM.get());
+                output.accept(EMERALD_SWORD.get());
+                output.accept(EMERALD_PICKAXE.get());
+                output.accept(EMERALD_AXE.get());
+                output.accept(EMERALD_SHOVEL.get());
+                output.accept(EMERALD_HOE.get());            }).build());
+            
 
     // The constructor for the mod class is the first code that is run when your mod is loaded.
     // FML will recognize some parameter types like IEventBus or ModContainer and pass them in automatically.
