@@ -1,0 +1,14 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.gradle.userdev'
+}
+
+// This mod's identity. Shared versions (Minecraft/NeoForge) come from the root gradle.properties.
+ext {
+    mod_id = 'emeraldmod'
+    mod_name = 'Emerald Mod'
+    mod_version = '1.0.0'
+    mod_group_id = 'com.example.emeraldmod'
+}
+
+apply from: rootProject.file('gradle/mod.gradle')
